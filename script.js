@@ -403,6 +403,8 @@ function updateSummary() {
   summaryBreaks.textContent = sessionData.includeBreaks
     ? sessionData.breakCount + "회"
     : "설정하지 않음";
+
+  updateSaveNote();
 }
 
 sessionOptionNext.addEventListener("click", () => {
@@ -499,6 +501,10 @@ function handleSessionSubmit(event) {
       setSubmitState(false, "러닝 세션 설정을 저장했습니다.");
       // 13주차: 최종 저장에 성공하면 작성 중 임시값을 지운다 (실패하면 남겨 다시 시도)
       clearDraft();
+      // 14주차: 저장을 마쳤으므로 '남아 있던 작성 내용' 안내도 끝낸다
+      restoredDraftTitle = null;
+      restoredDraftDiscarded = false;
+      updateSaveNote();
       renderRecords();
       sessionCompleteMessage.textContent =
         "‘" +
@@ -556,6 +562,40 @@ const draftDiscard = document.querySelector("#draft-discard");
 // '처음부터 입력하기'가 지우는 것과 남기는 것을 알려 주는 보조 문구
 const draftDiscardHelp = document.querySelector("#draft-discard-help");
 const DRAFT_SAVED_MESSAGE = "작성 내용을 임시 보관했어요.";
+
+// ===== 14주차: 3단계에서 저장하면 남아 있던 작성 내용이 어떻게 되는지 알리기 =====
+// 13주차 테스트(C-2 01:10, D-2)에서 "이거 저장하면 아까 주말 장거리 러닝도 같이 저장돼요?"라는
+// 질문이 나왔다. 새로고침 뒤 불러온 작성 내용이 있으면 확인 화면에서 저장 결과를 미리 알려 준다.
+const sessionSaveNote = document.querySelector("#session-save-note");
+let restoredDraftTitle = null; // 새로고침 뒤 불러온 작성 내용의 세션 이름 (없으면 null)
+let restoredDraftDiscarded = false; // '처음부터 입력하기'로 비웠는지
+
+function updateSaveNote() {
+  const currentTitle = sessionTitleInput.value.trim();
+  let message = "";
+
+  if (restoredDraftTitle !== null) {
+    const oldTitle = "‘" + restoredDraftTitle + "’";
+
+    if (restoredDraftDiscarded) {
+      message =
+        "남아 있던 " +
+        oldTitle +
+        " 작성 내용은 이미 비웠어요. ‘설정 완료하기’를 누르면 위 설정 1개만 내 러닝 기록에 추가돼요.";
+    } else if (restoredDraftTitle !== currentTitle) {
+      message =
+        "‘설정 완료하기’를 누르면 위 설정 1개만 내 러닝 기록에 추가돼요. 남아 있던 " +
+        oldTitle +
+        " 작성 내용은 이 설정으로 바뀌고 따로 저장되지 않아요.";
+    } else {
+      message =
+        "‘설정 완료하기’를 누르면 위 설정 1개만 내 러닝 기록에 추가되고, 임시 보관한 작성 내용은 지워져요.";
+    }
+  }
+
+  sessionSaveNote.textContent = message;
+  sessionSaveNote.hidden = !message;
+}
 
 function getDraftValues() {
   const checkedCount = breakOptions.querySelector(
@@ -685,6 +725,13 @@ function restoreDraft() {
 
   // 세션 이름이 2자 미만이면 2·3단계를 바로 열지 않고 1단계로
   const step = sessionTitleInput.value.trim().length >= 2 ? draft.step : 1;
+
+  // 14주차: 불러온 세션 이름을 기억해 두었다가 3단계 확인 화면에서 저장 결과를 안내한다
+  if (hasSessionInput(draft)) {
+    restoredDraftTitle = sessionTitleInput.value.trim();
+    restoredDraftDiscarded = false;
+  }
+
   if (step === 3) updateSummary();
 
   runningFlow.hidden = false;
@@ -709,6 +756,8 @@ draftDiscard.addEventListener("click", () => {
   if (sessionForm.getAttribute("aria-busy") === "true") return;
 
   resetSessionSetup();
+  // 14주차: 비운 사실을 기억해 3단계에서 "이미 비웠어요"라고 알린다
+  if (restoredDraftTitle !== null) restoredDraftDiscarded = true;
   draftStatus.textContent = "처음부터 입력할 수 있어요.";
 });
 

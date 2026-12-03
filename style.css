@@ -592,6 +592,22 @@ input[type="radio"] {
   font-weight: 700;
 }
 
+/* 14주차: 저장하면 남아 있던 작성 내용이 어떻게 되는지 알리는 안내 (블루 = 안내) */
+.save-note {
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--color-secondary);
+  border-radius: var(--radius-md);
+  background-color: var(--color-secondary-soft);
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.save-note[hidden] {
+  display: none;
+}
+
 #session-submit-status {
   min-height: 24px;
   margin: 16px 0 0;
