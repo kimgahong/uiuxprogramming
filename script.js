@@ -553,6 +553,8 @@ sessionRestartButton.addEventListener("click", resetSessionSetup);
 const DRAFT_KEY = "runmate-session-draft-v1";
 const draftStatus = document.querySelector("#draft-status");
 const draftDiscard = document.querySelector("#draft-discard");
+// '처음부터 입력하기'가 지우는 것과 남기는 것을 알려 주는 보조 문구
+const draftDiscardHelp = document.querySelector("#draft-discard-help");
 const DRAFT_SAVED_MESSAGE = "작성 내용을 임시 보관했어요.";
 
 function getDraftValues() {
@@ -622,6 +624,7 @@ function clearDraft() {
     // 저장소를 쓸 수 없는 경우: 화면 안내만 정리한다
   }
   draftDiscard.hidden = true;
+  draftDiscardHelp.hidden = true;
   draftStatus.textContent = "";
 }
 
@@ -691,9 +694,13 @@ function restoreDraft() {
   if (!hasSessionInput(draft)) return;
 
   // showRunningStep이 다시 보관하므로 복구 안내는 그다음에 적는다
+  // 복구한 세션 이름이 있으면 안내 문구 앞에 붙여, 2단계에서도 이름이 남아 있음을 알 수 있게 한다
+  const restoredTitle = sessionTitleInput.value.trim();
+  const titleText = restoredTitle ? "‘" + restoredTitle + "’ " : "";
   draftStatus.textContent =
-    "작성 내용을 불러왔어요. " + step + "단계부터 이어서 작성하세요.";
+    titleText + "작성 내용을 불러왔어요. " + step + "단계부터 이어서 작성하세요.";
   draftDiscard.hidden = false;
+  draftDiscardHelp.hidden = false;
   runningFlow.scrollIntoView({ block: "start" });
 }
 

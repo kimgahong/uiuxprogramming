@@ -801,6 +801,18 @@ form label {
   font-weight: 700;
 }
 
+.draft-notice_action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.draft-notice .draft-notice_help {
+  font-size: 14px;
+  font-weight: 400;
+}
+
 /* 문장이 비었고 버튼도 없을 때는 상자를 그리지 않는다 */
 .draft-notice:has(p:empty):has(button[hidden]) {
   display: none;

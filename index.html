@@ -235,14 +235,20 @@
         <!-- 13주차: 새로고침 뒤 작성 상태 복구 안내 -->
         <div class="draft-notice">
           <p id="draft-status" role="status" aria-live="polite"></p>
-          <button
-            id="draft-discard"
-            class="button-secondary"
-            type="button"
-            hidden
-          >
-            처음부터 입력하기
-          </button>
+          <div class="draft-notice_action">
+            <button
+              id="draft-discard"
+              class="button-secondary"
+              type="button"
+              aria-describedby="draft-discard-help"
+              hidden
+            >
+              처음부터 입력하기
+            </button>
+            <p id="draft-discard-help" class="draft-notice_help" hidden>
+              세션 이름·시간·휴식만 비워요. 닉네임과 내 러닝 기록은 그대로예요.
+            </p>
+          </div>
         </div>
 
         <form id="session-form" novalidate aria-busy="false">
