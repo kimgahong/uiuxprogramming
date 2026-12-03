@@ -782,6 +782,36 @@ form label {
   display: none;
 }
 
+/* 13주차: 작성 상태 복구 안내 (블루 = 안내) */
+.draft-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 24px;
+  padding: 14px 18px;
+  border: 1px solid var(--color-secondary);
+  border-radius: var(--radius-md);
+  background-color: var(--color-secondary-soft);
+}
+
+.draft-notice p {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* 문장이 비었고 버튼도 없을 때는 상자를 그리지 않는다 */
+.draft-notice:has(p:empty):has(button[hidden]) {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .draft-notice {
+    flex-wrap: wrap;
+  }
+}
+
 .running-flow .progress {
   display: flex;
   flex-wrap: wrap;

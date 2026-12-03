@@ -225,6 +225,9 @@ function showRunningStep(index) {
 
   currentRunningStep = index;
 
+  // 13주차: 1~3단계(작성 중)로 움직이면 현재 위치도 임시 보관한다
+  if (index <= 2) saveDraft();
+
   const activeStep = runningSteps[index];
   const heading =
     activeStep.querySelector("h3") ||
@@ -246,6 +249,7 @@ function revokeRunningAgreement() {
   agreeCheck.checked = false;
   runningFlow.hidden = true;
   handleAgreeChange();
+  saveDraft();
   agreeCheck.focus();
 }
 
@@ -389,8 +393,8 @@ function applySessionData(data) {
   sessionData.breakCount = data.breakCount;
 }
 
-// 설정 확인
-sessionOptionNext.addEventListener("click", () => {
+// 설정 확인: 현재 입력값으로 3단계 요약을 만든다 (13주차 복구 때도 사용)
+function updateSummary() {
   const data = collectSessionData();
   applySessionData(data);
 
@@ -399,7 +403,10 @@ sessionOptionNext.addEventListener("click", () => {
   summaryBreaks.textContent = sessionData.includeBreaks
     ? sessionData.breakCount + "회"
     : "설정하지 않음";
+}
 
+sessionOptionNext.addEventListener("click", () => {
+  updateSummary();
   showRunningStep(2);
 });
 
@@ -413,6 +420,8 @@ function setSubmitState(loading, message) {
   sessionFinishButton.disabled = loading;
   sessionFinishButton.textContent = loading ? "저장하는 중…" : sessionFinishLabel;
   sessionSummaryPrev.disabled = loading;
+  // 13주차: 저장하는 동안에는 '처음부터 입력하기'도 잠근다
+  draftDiscard.disabled = loading;
   sessionSubmitStatus.textContent = message;
 }
 
@@ -488,6 +497,8 @@ function handleSessionSubmit(event) {
   persistSession(data).then(
     () => {
       setSubmitState(false, "러닝 세션 설정을 저장했습니다.");
+      // 13주차: 최종 저장에 성공하면 작성 중 임시값을 지운다 (실패하면 남겨 다시 시도)
+      clearDraft();
       renderRecords();
       sessionCompleteMessage.textContent =
         "‘" +
@@ -508,6 +519,7 @@ sessionForm.addEventListener("submit", handleSessionSubmit);
 
 // 처음부터 다시 설정
 function resetSessionSetup() {
+  clearDraft();
   sessionForm.reset();
   syncBreakFields();
 
@@ -534,6 +546,164 @@ function resetSessionSetup() {
 }
 
 sessionRestartButton.addEventListener("click", resetSessionSetup);
+
+// ===== 13주차: 작성 중인 러닝 설정 임시 보관·복구 =====
+// 같은 탭을 새로고침해도 이어서 작성할 수 있도록 sessionStorage에 보관한다.
+// 저장을 마친 세션 목록은 기존처럼 localStorage(runmate-sessions)에 남는다.
+const DRAFT_KEY = "runmate-session-draft-v1";
+const draftStatus = document.querySelector("#draft-status");
+const draftDiscard = document.querySelector("#draft-discard");
+const DRAFT_SAVED_MESSAGE = "작성 내용을 임시 보관했어요.";
+
+function getDraftValues() {
+  const checkedCount = breakOptions.querySelector(
+    'input[name="break-count"]:checked',
+  );
+  // 설정 화면이 닫혀 있으면 단계는 0 (복구할 때 화면을 열지 않음)
+  const step = runningFlow.hidden ? 0 : currentRunningStep + 1;
+
+  return {
+    nickname: userNameInput.value,
+    agreed: agreeCheck.checked,
+    title: sessionTitleInput.value,
+    durationIndex: runningDurationRange.value,
+    includeBreaks: breakOption.checked,
+    breakCount: checkedCount ? checkedCount.value : "2",
+    step: step,
+  };
+}
+
+// 세션 설정 양식(이름·시간·휴식)에 기본값과 다른 내용이 있는지
+function hasSessionInput(draft) {
+  return Boolean(
+    draft.title ||
+      draft.durationIndex !== "1" ||
+      draft.includeBreaks ||
+      draft.breakCount !== "2",
+  );
+}
+
+// 닉네임도 세션 양식도 기본값 그대로인 빈 상태는 보관하지 않는다
+function hasDraftInput(draft) {
+  return Boolean(draft.nickname || hasSessionInput(draft));
+}
+
+function saveDraft() {
+  const draft = getDraftValues();
+
+  // 완료 화면·플레이어(4단계 이후)는 작성 중 상태가 아니므로 보관하지 않는다
+  if (draft.step > 3) return;
+
+  if (!hasDraftInput(draft)) {
+    clearDraft();
+    return;
+  }
+
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+
+    if (
+      draft.step > 0 &&
+      hasSessionInput(draft) &&
+      draftStatus.textContent !== DRAFT_SAVED_MESSAGE
+    ) {
+      draftStatus.textContent = DRAFT_SAVED_MESSAGE;
+    }
+  } catch (error) {
+    draftStatus.textContent =
+      "작성 내용을 임시 보관하지 못했어요. 새로고침하면 작성 내용이 사라질 수 있어요.";
+  }
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch (error) {
+    // 저장소를 쓸 수 없는 경우: 화면 안내만 정리한다
+  }
+  draftDiscard.hidden = true;
+  draftStatus.textContent = "";
+}
+
+// 입력·선택을 바꿀 때마다 현재 값 전체를 다시 보관한다
+sessionForm.addEventListener("input", saveDraft);
+sessionForm.addEventListener("change", saveDraft);
+userNameInput.addEventListener("input", saveDraft);
+agreeCheck.addEventListener("change", saveDraft);
+
+// 보관값이 없거나 손상됐으면 null → 빈 양식에서 시작
+function readDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+
+    if (!draft || typeof draft.title !== "string") return null;
+
+    return draft;
+  } catch (error) {
+    return null;
+  }
+}
+
+function restoreDraft() {
+  const draft = readDraft();
+  if (!draft) return;
+
+  // 닉네임과 안전 확인
+  userNameInput.value = String(draft.nickname || "").slice(0, 10);
+  userNameCount.textContent = userNameInput.value.length + " / 10자";
+  agreeCheck.checked = draft.agreed === true;
+  handleAgreeChange();
+
+  // 세션 이름: value를 직접 바꾸면 input 이벤트가 없으므로 글자 수·도움말을 직접 맞춘다
+  sessionTitleInput.value = draft.title.slice(0, 20);
+  updateTitleExperience();
+
+  // 러닝 시간과 휴식: 화면에서 허용한 값만 쓰고, 아니면 기본값(20분, 2회)
+  const durationIndex = ["0", "1", "2"].includes(draft.durationIndex)
+    ? draft.durationIndex
+    : "1";
+  runningDurationRange.value = durationIndex;
+  runningDurationValue.value =
+    runningDurationValues[Number(durationIndex)] + "분";
+
+  breakOption.checked = draft.includeBreaks === true;
+  const breakCount = ["1", "2", "3"].includes(draft.breakCount)
+    ? draft.breakCount
+    : "2";
+  breakOptions.querySelector(
+    'input[name="break-count"][value="' + breakCount + '"]',
+  ).checked = true;
+  syncBreakFields();
+
+  // 설정 화면을 보고 있던 경우에만 작성하던 단계로 다시 연다
+  const validStep =
+    Number.isInteger(draft.step) && draft.step >= 1 && draft.step <= 3;
+  if (!validStep || !agreeCheck.checked) return;
+
+  // 세션 이름이 2자 미만이면 2·3단계를 바로 열지 않고 1단계로
+  const step = sessionTitleInput.value.trim().length >= 2 ? draft.step : 1;
+  if (step === 3) updateSummary();
+
+  runningFlow.hidden = false;
+  showRunningStep(step - 1);
+
+  // 닉네임만 남은 경우(예: 처음부터 입력하기 뒤)에는 빈 1단계만 열고 복구 안내는 띄우지 않는다
+  if (!hasSessionInput(draft)) return;
+
+  // showRunningStep이 다시 보관하므로 복구 안내는 그다음에 적는다
+  draftStatus.textContent =
+    "작성 내용을 불러왔어요. " + step + "단계부터 이어서 작성하세요.";
+  draftDiscard.hidden = false;
+  runningFlow.scrollIntoView({ block: "start" });
+}
+
+// 처음부터 입력하기: 임시값과 세션 설정 양식을 함께 비운다 (닉네임·안전 확인은 유지)
+draftDiscard.addEventListener("click", () => {
+  if (sessionForm.getAttribute("aria-busy") === "true") return;
+
+  resetSessionSetup();
+  draftStatus.textContent = "처음부터 입력할 수 있어요.";
+});
 
 // ===== 중간고사: 인터벌 러닝 세션 플레이어 =====
 
@@ -1694,3 +1864,6 @@ recordsList.addEventListener("click", (event) => {
 });
 
 renderRecords();
+
+// 13주차: 같은 탭을 새로고침했다면 작성하던 러닝 설정을 복구한다 (모든 기능 연결 뒤 한 번 실행)
+restoreDraft();
