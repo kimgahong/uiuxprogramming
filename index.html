@@ -389,6 +389,9 @@
             </div>
           </div>
 
+          <!-- 14주차: 불러온 작성 내용이 있을 때, 저장하면 무엇이 남는지 알려 준다 -->
+          <p id="session-save-note" class="save-note" hidden></p>
+
           <p id="session-submit-status" role="status" aria-live="polite"></p>
 
           <div class="step-actions">
@@ -399,7 +402,11 @@
             >
               수정하기
             </button>
-            <button id="session-finish-button" type="submit">
+            <button
+              id="session-finish-button"
+              type="submit"
+              aria-describedby="session-save-note"
+            >
               설정 완료하기
             </button>
           </div>
