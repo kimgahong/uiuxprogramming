@@ -23,7 +23,7 @@
 
       <!-- 12주차: 자주 쓰는 행동 링크 (901px 이상 왼쪽 메뉴에서만 보임) -->
       <a class="sidebar-cta" href="#interaction-practice">
-        <span aria-hidden="true">＋</span> 새 러닝 설정
+        <span aria-hidden="true">＋</span> 러닝 설정 시작하기
       </a>
 
       <button
@@ -46,9 +46,38 @@
     </header>
 
     <main id="main-content" tabindex="-1">
-      <section id="about">
-        <h2>서비스 소개</h2>
-        <h3>나에게 맞는 러닝 계획을 시작하세요</h3>
+      <!-- 기말: 첫 화면에서 누구를 위한 서비스인지, 무엇을 할 수 있는지, 어디서 시작하는지 보여 준다 -->
+      <section id="about" class="hero" aria-labelledby="hero-title">
+        <p class="hero-eyebrow">서비스 소개 · RunMate</p>
+        <h2 id="hero-title">
+          처음 달리는 사람도 끝까지 달리는 인터벌 러닝 코치
+        </h2>
+        <p class="hero-target">
+          <strong>이런 분을 위한 서비스예요.</strong>
+          러닝을 처음 시작하거나, 쉬었다가 다시 시작하려는 사람
+        </p>
+
+        <div class="hero-actions">
+          <a id="hero-start" class="hero-cta" href="#interaction-practice">
+            러닝 세션 설정 시작하기
+          </a>
+          <a class="hero-link" href="#records">내 러닝 기록 보기</a>
+        </div>
+
+        <ol class="hero-steps" aria-label="RunMate에서 할 수 있는 일">
+          <li>
+            <strong>설정</strong>
+            <span>세션 이름, 러닝 시간(10·20·30분), 걷기 휴식을 골라요.</span>
+          </li>
+          <li>
+            <strong>달리기</strong>
+            <span>달리기·걷기 구간을 자동으로 나누고 타이머가 안내해요.</span>
+          </li>
+          <li>
+            <strong>기록</strong>
+            <span>완주·중단 결과가 내 러닝 기록에 남고 다음 세션을 제안해요.</span>
+          </li>
+        </ol>
 
         <img
           src="assets/images/service.png"
@@ -56,16 +85,6 @@
           width="830"
           height="554"
         />
-
-        <p>
-          러닝 목표와 현재 운동 수준을 바탕으로 나에게 맞는 훈련 계획을 세울 수
-          있는 환경을 제공합니다.
-        </p>
-
-        <p>
-          러닝이 끝나면 운동 결과를 확인하고 다음 훈련에 반영할 수 있는 피드백을
-          제공합니다.
-        </p>
       </section>
 
       <section id="features">
@@ -153,11 +172,10 @@
         <h2>이용 방법</h2>
 
         <ol>
-          <li>회원가입 및 로그인</li>
-          <li>원하는 러닝 목표를 선택합니다.</li>
-          <li>현재 러닝 수준과 운동 가능 시간을 설정합니다.</li>
-          <li>나에게 맞는 단계별 러닝 훈련을 시작합니다.</li>
-          <li>러닝 결과와 피드백을 확인하고 다음 훈련을 준비합니다.</li>
+          <li>러닝 코치 이용 설정에서 안전 안내를 확인하고 ‘러닝 설정 시작하기’를 누릅니다.</li>
+          <li>세션 이름, 러닝 시간, 걷기 휴식을 정하고 ‘설정 완료하기’로 저장합니다.</li>
+          <li>‘이 설정으로 러닝 시작하기’를 눌러 구간 타이머를 따라 달립니다.</li>
+          <li>결과와 다음 세션 제안을 확인합니다. 결과는 내 러닝 기록에 남습니다.</li>
         </ol>
       </section>
 
@@ -602,11 +620,16 @@
 
             <p id="result-speed-note" class="result-note" hidden></p>
             <p id="result-suggestion" class="suggestion-message"></p>
+            <!-- 기말: 이번 결과가 내 러닝 기록에 남았는지 알려 준다 -->
+            <p id="result-record-note" class="result-record-note" role="status"></p>
           </div>
 
           <div class="step-actions">
             <button id="player-new-session" class="button-secondary" type="button">
               새 세션 설정하기
+            </button>
+            <button id="player-records-button" class="button-secondary" type="button">
+              내 러닝 기록에서 보기
             </button>
             <button id="player-again-button" type="button">
               같은 설정으로 다시 달리기
@@ -637,7 +660,7 @@
       <section id="records" class="records-section">
         <div class="section-heading">
           <h2>내 러닝 기록</h2>
-          <p>저장한 러닝 세션 설정을 상태별로 다시 확인할 수 있습니다.</p>
+          <p>저장한 러닝 설정과 달린 결과를 다시 확인할 수 있습니다.</p>
         </div>
 
         <div
