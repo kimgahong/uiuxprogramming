@@ -1,15 +1,15 @@
 /* ===== 디자인 토큰 =====
    그린(주요 동작·활성) 중심, 블루(보조 정보·휴식)와 레드(중단·오류)는 필요한 곳에만 */
 :root {
-  --color-primary: #397968;
-  --color-primary-hover: #2f6558;
-  --color-primary-soft: #e7f0eb;
-  --color-primary-text: #2f6558;
+  --color-primary: #2f6f5e;
+  --color-primary-hover: #275e50;
+  --color-primary-soft: #e6f1ec;
+  --color-primary-text: #2a6553;
   --color-on-primary: #ffffff;
 
-  --color-secondary: #638aa0;
-  --color-secondary-soft: #e8eff3;
-  --color-secondary-text: #466a7f;
+  --color-secondary: #3c76a0;
+  --color-secondary-soft: #e5eff6;
+  --color-secondary-text: #2f6684;
 
   --color-danger: #c87972;
   --color-danger-strong: #a9554e;
@@ -23,14 +23,14 @@
   --color-sage: #a9c0b3;
   --color-sage-soft: #eef3ef;
 
-  --color-bg: #f5f6f2;
-  --color-bg-tint: #e9f0eb;
+  --color-bg: #f6f8f7;
+  --color-bg-tint: #f6f8f7;
   --color-surface: #ffffff;
-  --color-surface-muted: #e7ede8;
+  --color-surface-muted: #eef2f0;
   --color-text: #293633;
   --color-text-muted: #5d6762;
-  --color-border: #dce3dd;
-  --color-border-strong: #c5d0c8;
+  --color-border: #e3e8e5;
+  --color-border-strong: #cfd8d3;
   --color-disabled-bg: #e3e8e4;
   --color-disabled-text: #87918c;
   /* 11주차: 반투명(흰 배경 1.6:1) → 진한 그린 실선 */
@@ -413,7 +413,8 @@ main:focus {
   border-color: var(--color-danger-strong);
 }
 
-#stop-run-confirm {
+#stop-run-confirm,
+#delete-record-confirm {
   color: var(--color-on-danger);
   background-color: var(--color-danger-strong);
   border-color: var(--color-danger-strong);
@@ -753,7 +754,8 @@ form label {
 
 /* ===== dialog ===== */
 #running-guide-dialog,
-#stop-run-dialog {
+#stop-run-dialog,
+#delete-record-dialog {
   width: min(480px, calc(100% - 32px));
   max-width: none;
   padding: 28px;
@@ -765,19 +767,22 @@ form label {
 }
 
 #running-guide-dialog h2,
-#stop-run-dialog h2 {
+#stop-run-dialog h2,
+#delete-record-dialog h2 {
   font-size: 22px;
   margin-bottom: 8px;
 }
 
-#stop-run-dialog h2::before {
+#stop-run-dialog h2::before,
+#delete-record-dialog h2::before {
   content: "⚠";
   margin-right: 8px;
   color: var(--color-danger);
 }
 
 #running-guide-dialog::backdrop,
-#stop-run-dialog::backdrop {
+#stop-run-dialog::backdrop,
+#delete-record-dialog::backdrop {
   background: var(--color-backdrop);
 }
 
@@ -1557,6 +1562,8 @@ form label {
 
 .records-list {
   display: grid;
+  /* 기말: 한 카드를 펼쳐도 같은 줄의 다른 카드가 같이 늘어나지 않게 각자 내용 높이만큼만 */
+  align-items: start;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 16px;
   margin: 16px 0 0;
@@ -1642,16 +1649,250 @@ form label {
 
 .record-actions {
   display: flex;
-  flex-wrap: wrap;
+  /* 기말: 내용 보기·설정 취소하기·삭제 세 버튼을 항상 한 줄에 */
+  flex-wrap: nowrap;
   gap: 8px;
   margin-top: auto;
   padding-top: 16px;
 }
 
 .record-actions button {
+  flex: 1 1 auto;
+  min-width: 0;
   width: auto;
   min-height: var(--button-height);
-  padding: 0 16px;
+  padding: 0 10px;
+  font-size: 15px;
+  /* 기말: 버튼이 3개(내용 보기·취소·삭제)로 늘어 글자가 두 줄로 쪼개지지 않게 */
+  white-space: nowrap;
+}
+
+/* ===== 기말: 첫 화면(히어로) · 대상 사용자 · 대표 과업 시작 버튼 =====
+   리디자인: 흰 바탕 위 왼쪽 문구 · 오른쪽 사진, 아래 3단계 띠 */
+#about.hero {
+  margin-top: 40px;
+}
+
+.hero-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  color: var(--color-secondary-text);
+  background-color: var(--color-secondary-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hero-eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-secondary);
+}
+
+#about.hero h2 {
+  margin: 0 0 16px;
+  font-size: 46px;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+
+#about.hero h2::before {
+  display: none;
+}
+
+.hero-accent {
+  color: var(--color-secondary-text);
+}
+
+.hero-target {
+  margin: 0 0 28px;
+  max-width: 32em;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-cta,
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero-cta {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+}
+
+.hero-cta:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.hero-link {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border-color: var(--color-border-strong);
+}
+
+.hero-link:hover {
+  color: var(--color-primary-text);
+  border-color: var(--color-primary);
+}
+
+.hero-visual {
+  position: relative;
+}
+
+#about.hero .hero-photo {
+  width: 100%;
+  max-width: none;
+  height: 380px;
+  margin: 0;
+  border-radius: 24px;
+  object-fit: cover;
+}
+
+/* 할 수 있는 일 3단계: 한 줄 띠 */
+.hero-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 40px 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  list-style: none;
+  counter-reset: hero-step;
+}
+
+.hero-steps li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  column-gap: 14px;
+  align-items: start;
+  padding: 20px 22px;
+  counter-increment: hero-step;
+}
+
+.hero-steps li + li {
+  border-left: 1px solid var(--color-border);
+}
+
+.hero-steps li::before {
+  content: counter(hero-step);
+  grid-row: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--color-primary-text);
+  background-color: var(--color-primary-soft);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* 가운데 단계는 파랑으로 초록·파랑을 번갈아 */
+.hero-steps li:nth-child(2)::before {
+  color: var(--color-secondary-text);
+  background-color: var(--color-secondary-soft);
+}
+
+.hero-steps strong {
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.hero-steps span {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .hero-main {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .hero-visual {
+    order: -1;
+  }
+
+  #about.hero .hero-photo {
+    height: 200px;
+  }
+
+}
+
+/* ===== 기말: 기록 카드의 러닝 결과 · 결과 화면의 기록 안내 ===== */
+.record-runs {
+  margin: 8px 0 0;
+  color: var(--color-primary-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.record-runs.is-empty {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.record-card.is-highlighted {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.result-record-note {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-primary-soft);
+  font-size: 15px;
+}
+
+.result-record-note[data-kind="info"] {
+  border-left-color: var(--color-secondary);
+  background-color: var(--color-secondary-soft);
+}
+
+.result-record-note[data-kind="error"] {
+  border-left-color: var(--color-danger);
+  background-color: var(--color-danger-soft);
+}
+
+.result-record-note:empty {
+  display: none;
 }
 
 /* ===== 반응형 ===== */
@@ -1729,9 +1970,11 @@ form label {
     padding: 20px;
   }
 
+  /* 기말: column-reverse는 화면 순서와 Tab 순서가 달라서(14주차 발견) 코드 순서 그대로 쌓는다.
+     보조 버튼(이전·수정하기)이 위, 주요 버튼(다음·완료)이 아래 → Tab 순서와 같다 */
   .dialog-actions,
   .running-flow .step-actions {
-    flex-direction: column-reverse;
+    flex-direction: column;
   }
 
   #stop-run-dialog .dialog-actions {
@@ -1812,6 +2055,28 @@ form label {
 
 /* 모바일: 600px 이하 */
 @media (max-width: 600px) {
+  #about.hero .hero-photo {
+    height: 160px;
+  }
+
+  #about.hero h2 {
+    font-size: 32px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-steps li + li {
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
+
   .filter-button {
     flex: 1 1 0;
     width: auto;
@@ -1823,111 +2088,562 @@ form label {
   }
 
   .record-actions button {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     width: auto;
   }
 }
 
-/* ===== 12주차: 반응형 탐색 컴포넌트 =====
+/* ===== 12주차: 반응형 탐색 컴포넌트 / 기말 리디자인: 상단 바 =====
    같은 메뉴 링크(#about, #interaction-practice, #records)를 화면 폭에 따라 다르게 놓는다
-   - 901px 이상: 왼쪽 250px 고정 메뉴
-   - 900px 이하: 위쪽 ‘메뉴 열기’ 버튼으로 접고 편다 (위 @media (max-width: 900px)) */
+   - 901px 이상: 흰색 상단 바에 로고 · 메뉴 · ‘＋ 러닝 설정 시작하기’를 한 줄로
+   - 900px 이하: 로고 옆 ‘메뉴 열기’ 버튼으로 접고 편다 (위 @media (max-width: 900px)) */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  max-width: none;
+  margin: 0;
+  padding: 12px max(24px, calc((100% - 1100px) / 2 + 24px));
+  border-bottom: 1px solid var(--color-border);
+  background-color: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+header h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+/* 로고 표시: 초록 → 파랑 사각형 */
+header h1::before {
+  content: "";
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+}
+
+/* 상단 바에서는 소개 문장을 화면에서 숨기고 화면 낭독기에는 읽어 준다 */
+.header-tagline {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .sidebar-cta {
   display: none;
 }
 
+.menu-toggle {
+  margin: 0 0 0 auto;
+}
+
+@media (max-width: 900px) {
+  .main-nav.is-open {
+    flex-basis: 100%;
+    margin: 4px 0 4px;
+  }
+}
+
 @media (min-width: 901px) {
-  body {
-    padding-left: 250px;
-  }
-
-  header {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    width: 250px;
-    max-width: none;
+  .main-nav {
     margin: 0;
-    padding: 32px 18px 24px;
-    overflow-y: auto;
-    color: var(--color-nav-text);
-    background-color: var(--color-nav-bg);
   }
 
-  header h1 {
-    margin-bottom: 10px;
-    color: #ffffff;
-    font-size: 26px;
+  .main-nav a {
+    padding: 8px 14px;
+    font-weight: 500;
   }
 
-  header h1 .accent-run {
-    color: var(--color-nav-current-line);
-  }
-
-  header p {
-    color: var(--color-nav-text);
-    font-size: 14px;
-    line-height: 1.6;
+  .main-nav a.is-current,
+  .main-nav a[aria-current="location"] {
+    font-weight: 700;
+    text-decoration: none;
   }
 
   .sidebar-cta {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: var(--button-height);
-    margin: 24px 0 20px;
-    padding: 0 12px;
+    min-height: 42px;
+    margin-left: auto;
+    padding: 0 16px;
     border-radius: var(--radius-md);
-    color: var(--color-nav-bg);
-    background-color: var(--color-nav-current-line);
-    font-weight: 800;
+    color: var(--color-on-primary);
+    background-color: var(--color-primary);
+    font-size: 15px;
+    font-weight: 700;
     text-decoration: none;
   }
 
   .sidebar-cta:hover {
-    background-color: #ffffff;
+    background-color: var(--color-primary-hover);
   }
+}
 
-  .main-nav {
-    width: 100%;
-    margin: 0;
-  }
+/* ===== 기말 리디자인: 섹션 공통 · 이용 설정 · 세션 설정 · 내 러닝 기록 · 소식 받기 =====
+   기능과 HTML 구조(id·클래스)는 그대로 두고 배치와 색만 바꾼다.
+   규칙: 바탕은 흰색·연한 회색, 주요 버튼·선택은 초록, 안내·보조 정보는 파랑, 취소·삭제는 빨강 */
+body {
+  background: var(--color-bg);
+}
 
-  .main-nav ul {
+/* 상단 바가 위에 붙어 있으므로 메뉴·버튼으로 이동한 섹션 제목이 바 뒤에 가리지 않게 */
+html {
+  scroll-padding-top: 88px;
+}
+
+main > section {
+  margin-top: 72px;
+}
+
+/* 섹션 제목: 작은 영문 라벨 + 제목 + 한 줄 설명 (예전 초록 막대 대신) */
+main > section > h2::before,
+.records-section .section-heading h2::before {
+  display: none;
+}
+
+main > section > h2,
+.records-section .section-heading h2,
+.subscribe-heading h2 {
+  margin: 0 0 6px;
+  font-size: 26px;
+}
+
+.section-eyebrow,
+.records-section .section-heading .section-eyebrow {
+  margin: 0 0 6px;
+  color: var(--color-secondary-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.section-desc,
+.records-section .section-heading p:not(.section-eyebrow) {
+  margin: 0 0 24px;
+  color: var(--color-text-muted);
+}
+
+/* 러닝 기능 탭 패널: 왼쪽 아이콘 + 제목·설명 */
+.panel {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: center;
+  margin-top: 4px;
+  box-shadow: none;
+}
+
+.panel::before {
+  content: "◎";
+  grid-row: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  color: var(--color-secondary-text);
+  background-color: var(--color-secondary-soft);
+  font-size: 20px;
+}
+
+.panel h3 {
+  margin: 0 0 2px;
+  font-size: 17px;
+}
+
+.panel p {
+  margin: 0;
+}
+
+/* 이용 방법: 번호(01–04)가 붙은 카드 4개 */
+#steps ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+  counter-reset: how-step;
+}
+
+#steps li {
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  font-size: 15px;
+  counter-increment: how-step;
+}
+
+#steps li::before {
+  content: "0" counter(how-step);
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-secondary-text);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+/* 러닝 코치 이용 설정: 카드 하나에 테마 · 닉네임 · 안전 안내를 줄 단위로 */
+#interaction-practice {
+  display: block;
+}
+
+.settings-card {
+  padding: 4px 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.settings-card .interaction-item {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 0;
+  align-items: center;
+  padding: 20px 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.settings-card .interaction-item + .interaction-item {
+  border-top: 1px solid var(--color-border);
+}
+
+.settings-card .interaction-item > :first-child {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: start;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.settings-card .interaction-item > :not(:first-child) {
+  grid-column: 2;
+}
+
+.settings-card .interaction-item > :first-child {
+  padding-top: 10px;
+}
+
+.settings-card .interaction-item > :not(:first-child) + :not(:first-child) {
+  margin-top: 10px;
+}
+
+.settings-card #startButton {
+  justify-self: start;
+}
+
+/* 화면 테마: 버튼을 스위치 모양으로 (기능·문구는 그대로) */
+#themeButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 4px 0 0;
+  border: 0;
+  color: var(--color-text);
+  background-color: transparent;
+}
+
+#themeButton::before {
+  content: "";
+  flex: none;
+  width: 46px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-border-strong);
+  transition: background-color 0.2s;
+}
+
+#themeButton::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  transform: translateY(-50%);
+  transition: left 0.2s;
+}
+
+#themeButton:hover {
+  color: var(--color-primary-text);
+  background-color: transparent;
+}
+
+body.dark #themeButton::before {
+  background-color: var(--color-primary);
+}
+
+body.dark #themeButton::after {
+  left: 23px;
+}
+
+/* 러닝 세션 설정: 901px 이상은 왼쪽 진행 단계 · 오른쪽 내용 */
+.running-flow {
+  box-shadow: none;
+}
+
+.running-flow .step {
+  margin-top: 24px;
+}
+
+@media (min-width: 901px) {
+  .running-flow:not([hidden]) {
     display: grid;
-    gap: 6px;
+    grid-template-columns: 200px minmax(0, 1fr);
+    /* 제목 1줄 + 오른쪽 내용 최대 7줄 + 남는 공간(1fr): 왼쪽 진행 단계 높이가 내용 줄 사이에 끼어들지 않게 */
+    grid-template-rows: auto repeat(7, auto) 1fr;
+    column-gap: 36px;
+    align-items: start;
   }
 
-  .main-nav a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 10px 14px;
-    border-radius: var(--radius-sm);
-    color: var(--color-nav-text);
+  .running-flow > * {
+    grid-column: 2;
   }
 
-  .main-nav a:hover {
-    color: #ffffff;
-    background-color: var(--color-nav-hover);
+  .running-flow > h2 {
+    grid-column: 1 / -1;
   }
 
-  /* 현재 메뉴: 진한 바탕 + 왼쪽 연한 그린 세로선 + 굵은 글자 (밑줄 대신) */
-  .main-nav a.is-current,
-  .main-nav a[aria-current="location"] {
-    color: #ffffff;
-    background-color: var(--color-nav-current-bg);
-    box-shadow: inset 4px 0 0 var(--color-nav-current-line);
-    text-decoration: none;
+  .running-flow > .progress {
+    grid-column: 1;
+    grid-row: 2 / -1;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: 0;
+    padding: 8px 0;
+    border-right: 1px solid var(--color-border);
   }
 
-  /* 진한 바탕 위에서도 보이도록 메뉴 영역의 초점선은 밝은 색 */
-  header a:focus-visible {
-    outline-color: var(--color-nav-current-line);
+  .running-flow .progress_item {
+    margin-right: 20px;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+  }
+
+  .running-flow .progress_item.is-active {
+    color: var(--color-primary-text);
+    background-color: var(--color-primary-soft);
+  }
+}
+
+/* 내 러닝 기록: 카드 묶음 대신 한 줄씩 정리한 목록 */
+.records-list {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.record-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 20px;
+  align-items: center;
+  padding: 18px 22px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.record-card + .record-card {
+  border-top: 1px solid var(--color-border);
+}
+
+.record-card .record-badge {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.record-card h3 {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 6px 0 0;
+  font-size: 17px;
+}
+
+.record-card .record-date {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.record-card .record-runs {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  margin: 0;
+  color: var(--color-secondary-text);
+  text-align: right;
+}
+
+.record-card .record-runs.is-empty {
+  color: var(--color-text-muted);
+}
+
+.record-card .record-actions {
+  grid-column: 3;
+  grid-row: 1 / span 3;
+  margin: 0;
+  padding: 0;
+}
+
+.record-card .record-detail {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  margin-top: 14px;
+  padding: 4px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.record-card .record-detail > div:last-child {
+  border-bottom: 0;
+}
+
+.record-card.is-highlighted {
+  outline-offset: -3px;
+}
+
+.record-actions .button-danger:hover {
+  color: var(--color-on-danger);
+}
+
+@media (max-width: 900px) {
+  #steps ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .record-card {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+  }
+
+  .records-list .record-card > * {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .record-card .record-badge {
+    justify-self: start;
+  }
+
+  .record-card .record-runs {
+    margin-top: 6px;
+    text-align: left;
+  }
+
+  .record-card .record-actions {
+    padding-top: 12px;
+  }
+
+  .record-card .record-detail {
+    grid-row: auto;
+  }
+}
+
+/* 러닝 소식 받기: 연한 초록 → 파랑 띠 */
+.subscribe-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  column-gap: 28px;
+  align-items: center;
+  padding: 28px 32px;
+  border: 0;
+  box-shadow: none;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-soft),
+    var(--color-secondary-soft)
+  );
+}
+
+.subscribe-heading {
+  grid-row: 1 / span 2;
+}
+
+.subscribe-heading h2 {
+  margin: 0;
+}
+
+.subscribe-card form,
+#subscribeMessage {
+  grid-column: 2;
+}
+
+@media (max-width: 768px) {
+  .settings-card {
+    padding: 4px 20px;
+  }
+
+  .settings-card .interaction-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-card .interaction-item > :first-child,
+  .settings-card .interaction-item > :not(:first-child) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .subscribe-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 22px;
+  }
+
+  .subscribe-heading,
+  .subscribe-card form,
+  #subscribeMessage {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .subscribe-heading {
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  #steps ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .record-card {
+    padding: 16px;
+  }
+
+  .record-actions button {
+    padding: 0 8px;
+    font-size: 14px;
   }
 }

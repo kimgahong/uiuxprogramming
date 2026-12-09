@@ -201,6 +201,8 @@ const sessionData = {
 const forceSaveFailure = new URLSearchParams(location.search).has("save-error");
 
 let currentRunningStep = 0;
+// 기말: 방금 저장한 세션의 id. 러닝 결과를 이 기록에 붙인다 (다시 설정하면 비움)
+let savedSessionId = null;
 
 function showRunningStep(index) {
   runningSteps.forEach((step, i) => {
@@ -459,6 +461,7 @@ function persistSession(data) {
       });
 
       localStorage.setItem("runmate-sessions", JSON.stringify(sessions));
+      return id;
     } catch (error) {
       throw error;
     }
@@ -497,7 +500,8 @@ function handleSessionSubmit(event) {
   setSubmitState(true, "러닝 세션 설정을 저장하고 있습니다.");
 
   persistSession(data).then(
-    () => {
+    (id) => {
+      savedSessionId = id;
       setSubmitState(false, "러닝 세션 설정을 저장했습니다.");
       // 13주차: 최종 저장에 성공하면 작성 중 임시값을 지운다 (실패하면 남겨 다시 시도)
       clearDraft();
@@ -505,7 +509,16 @@ function handleSessionSubmit(event) {
       restoredDraftTitle = null;
       restoredDraftDiscarded = false;
       updateSaveNote();
-      renderRecords();
+      // 기말: '취소' 필터를 고른 채 저장하면 새 카드가 가려지므로 '전체'로 돌려 보여 준다
+      if (currentFilter === "cancelled") {
+        setRecordFilter("all");
+        recordsMessage.textContent =
+          "‘" +
+          data.title +
+          "’ 설정이 보이도록 내 러닝 기록을 ‘전체’ 보기로 바꿨습니다.";
+      } else {
+        renderRecords();
+      }
       sessionCompleteMessage.textContent =
         "‘" +
         data.title +
@@ -526,6 +539,7 @@ sessionForm.addEventListener("submit", handleSessionSubmit);
 // 처음부터 다시 설정
 function resetSessionSetup() {
   clearDraft();
+  savedSessionId = null;
   sessionForm.reset();
   syncBreakFields();
 
@@ -845,6 +859,8 @@ const resultSuggestion = document.querySelector("#result-suggestion");
 
 const playerNewSession = document.querySelector("#player-new-session");
 const playerAgainButton = document.querySelector("#player-again-button");
+const playerRecordsButton = document.querySelector("#player-records-button");
+const resultRecordNote = document.querySelector("#result-record-note");
 
 const canSpeak =
   "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
@@ -1082,6 +1098,7 @@ function resetPlayer() {
 function openReadyScreen() {
   resetPlayer();
   player.plan = buildIntervals(sessionData);
+  player.plan.sessionId = savedSessionId;
 
   const plan = player.plan;
 
@@ -1448,6 +1465,23 @@ function endSession(result) {
   resultSuggestion.textContent = makeSuggestion(result);
   resultSuggestion.hidden = result === "empty";
 
+  // 기말: 완주·중단 결과를 저장한 세션 기록에 붙이고, 남았는지 알려 준다
+  if (result === "empty") {
+    resultRecordNote.dataset.kind = "info";
+    resultRecordNote.textContent =
+      "달리기 구간을 진행하지 않아 내 러닝 기록에는 남기지 않았어요.";
+  } else if (saveRunResult(result, rate)) {
+    resultRecordNote.dataset.kind = "saved";
+    resultRecordNote.textContent =
+      "이번 결과를 ‘" +
+      plan.title +
+      "’ 기록에 남겼어요. ‘내 러닝 기록에서 보기’로 지난 결과와 함께 다시 볼 수 있어요.";
+  } else {
+    resultRecordNote.dataset.kind = "error";
+    resultRecordNote.textContent =
+      "이번 결과를 내 러닝 기록에 남기지 못했어요. 위 결과는 이 화면에서만 볼 수 있어요.";
+  }
+
   speak(resultTitle.textContent);
   showRunningStep(RESULT_STEP);
   playerAgainButton.focus();
@@ -1541,6 +1575,12 @@ stopRunConfirm.addEventListener("click", () => {
 });
 
 playerAgainButton.addEventListener("click", openReadyScreen);
+
+// 기말: 결과 화면 → 내 러닝 기록의 해당 카드로 이동해 펼쳐 보여 준다
+playerRecordsButton.addEventListener("click", () => {
+  const id = player.plan ? player.plan.sessionId : null;
+  showRecord(id);
+});
 
 playerNewSession.addEventListener("click", () => {
   resetPlayer();
@@ -1638,6 +1678,7 @@ const recordsMessage = document.querySelector("#records-message");
 const filterButtons = document.querySelectorAll(".filter-button");
 const openRecordIds = new Set();
 let currentFilter = "all";
+let highlightedRecordId = null; // 기말: 결과 화면에서 이동해 온 카드를 강조한다
 
 function getSessions() {
   try {
@@ -1721,6 +1762,8 @@ function createRecordCard(session) {
 
   const card = document.createElement("li");
   card.className = cancelled ? "record-card is-cancelled" : "record-card";
+  card.dataset.id = session.id;
+  card.classList.toggle("is-highlighted", session.id === highlightedRecordId);
 
   const badge = document.createElement("p");
   badge.className = "record-badge";
@@ -1743,6 +1786,21 @@ function createRecordCard(session) {
     date.append(time, " 저장");
   }
 
+  // 기말: 이 설정으로 달린 횟수와 가장 최근 결과를 카드에 바로 보여 준다
+  const runs = Array.isArray(session.runs) ? session.runs : [];
+  const lastRun = runs[0];
+  const runSummary = document.createElement("p");
+  runSummary.className = lastRun ? "record-runs" : "record-runs is-empty";
+  runSummary.textContent = lastRun
+    ? "러닝 " +
+      runs.length +
+      "회 · 최근 " +
+      (lastRun.result === "finished" ? "완주" : "중단") +
+      " " +
+      lastRun.rate +
+      "%"
+    : "아직 이 설정으로 달리지 않았어요.";
+
   // 아코디언: ‘내용 보기’를 누르면 열리고 ‘내용 접기’를 누르면 닫힌다
   const detail = document.createElement("div");
   detail.id = detailId;
@@ -1756,6 +1814,22 @@ function createRecordCard(session) {
     ),
     createSummaryRow("상태", cancelled ? "취소한 설정" : "저장된 설정"),
   );
+
+  if (lastRun) {
+    detail.append(
+      createSummaryRow(
+        "최근 결과",
+        (lastRun.result === "finished" ? "완주" : "중단") +
+          " · 구간 " +
+          lastRun.completed +
+          " / " +
+          lastRun.total +
+          "개",
+      ),
+      createSummaryRow("최근 달리기 시간", formatKoreanTime(lastRun.runSeconds)),
+      createSummaryRow("최근 러닝 날짜", formatSavedDate(lastRun.endedAt)),
+    );
+  }
 
   const actions = document.createElement("div");
   actions.className = "record-actions";
@@ -1774,8 +1848,16 @@ function createRecordCard(session) {
     ? createCardButton(session, "toggle", "취소 되돌리기", "button-secondary")
     : createCardButton(session, "toggle", "설정 취소하기", "button-danger");
 
-  actions.append(viewButton, toggleButton);
-  card.append(badge, title, date, detail, actions);
+  // 기말: 기록 삭제 (확인 다이얼로그에서 ‘예’를 눌러야 삭제)
+  const deleteButton = createCardButton(
+    session,
+    "delete",
+    "삭제",
+    "button-danger",
+  );
+
+  actions.append(viewButton, toggleButton, deleteButton);
+  card.append(badge, title, date, runSummary, detail, actions);
 
   return card;
 }
@@ -1815,18 +1897,24 @@ function renderRecords() {
   });
 }
 
+// 기말: 필터 버튼 상태와 목록을 한 번에 바꾼다 (필터 클릭·저장 뒤·결과에서 이동할 때 공통)
+function setRecordFilter(filter) {
+  currentFilter = filter;
+
+  filterButtons.forEach((item) => {
+    const selected = item.dataset.filter === filter;
+    item.classList.toggle("is-active", selected);
+    item.setAttribute("aria-pressed", String(selected));
+  });
+
+  renderRecords();
+}
+
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
-    currentFilter = button.dataset.filter;
     recordsMessage.textContent = "";
-
-    filterButtons.forEach((item) => {
-      const selected = item === button;
-      item.classList.toggle("is-active", selected);
-      item.setAttribute("aria-pressed", String(selected));
-    });
-
-    renderRecords();
+    highlightedRecordId = null;
+    setRecordFilter(button.dataset.filter);
 
     // 11주차: 필터 결과 수와 결과 없음을 상태 문장(role="status")으로 알린다
     const count = getVisibleSessions(getSessions()).length;
@@ -1877,6 +1965,11 @@ recordsList.addEventListener("click", (event) => {
     return;
   }
 
+  if (button.dataset.action === "delete") {
+    openDeleteDialog(id, button);
+    return;
+  }
+
   // 12주차: 다른 행동 버튼이 늘어나도 취소 상태는 toggle 버튼만 바꾼다
   if (button.dataset.action !== "toggle") return;
 
@@ -1918,6 +2011,150 @@ recordsList.addEventListener("click", (event) => {
   );
   (nextButton || selectedFilter).focus();
 });
+
+// 기말: 내 러닝 기록 삭제 — ‘[세션 이름]’ 삭제하시겠습니까? → 예를 눌러야 삭제
+const deleteRecordDialog = document.querySelector("#delete-record-dialog");
+const deleteRecordTitle = document.querySelector("#delete-record-title");
+const deleteRecordCancel = document.querySelector("#delete-record-cancel");
+const deleteRecordConfirm = document.querySelector("#delete-record-confirm");
+let deleteTargetId = null;
+let deleteReturnButton = null;
+
+function openDeleteDialog(id, button) {
+  const target = getSessions().find((session) => session.id === id);
+
+  if (!target) return;
+
+  deleteTargetId = id;
+  deleteReturnButton = button;
+  deleteRecordTitle.textContent =
+    "‘" + getSessionName(target) + "’ 삭제하시겠습니까?";
+  deleteRecordDialog.showModal();
+  deleteRecordCancel.focus();
+}
+
+function closeDeleteDialog() {
+  if (deleteRecordDialog.open) deleteRecordDialog.close();
+  if (deleteReturnButton && deleteReturnButton.isConnected) {
+    deleteReturnButton.focus();
+  }
+  deleteTargetId = null;
+  deleteReturnButton = null;
+}
+
+deleteRecordCancel.addEventListener("click", closeDeleteDialog);
+
+// Esc로 닫으면 ‘아니요’와 같게 처리한다
+deleteRecordDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeDeleteDialog();
+});
+
+deleteRecordConfirm.addEventListener("click", () => {
+  const sessions = getSessions();
+  const index = sessions.findIndex((session) => session.id === deleteTargetId);
+
+  if (index === -1) {
+    closeDeleteDialog();
+    return;
+  }
+
+  const [removed] = sessions.splice(index, 1);
+
+  if (!saveSessions(sessions)) {
+    recordsMessage.textContent =
+      "‘" +
+      getSessionName(removed) +
+      "’ 기록을 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+    closeDeleteDialog();
+    return;
+  }
+
+  openRecordIds.delete(removed.id);
+  if (highlightedRecordId === removed.id) highlightedRecordId = null;
+  deleteRecordDialog.close();
+  deleteTargetId = null;
+  deleteReturnButton = null;
+
+  renderRecords();
+  recordsMessage.textContent =
+    "‘" + getSessionName(removed) + "’ 기록을 삭제했습니다.";
+
+  // 초점: 남은 첫 카드의 ‘내용 보기’, 카드가 없으면 선택한 필터 버튼
+  const nextButton = recordsList.querySelector('button[data-action="view"]');
+  const selectedFilter = document.querySelector(
+    '.filter-button[aria-pressed="true"]',
+  );
+  (nextButton || selectedFilter).focus();
+});
+
+// 기말: 러닝 결과를 저장한 세션 기록(runs)에 붙인다. 최근 10회까지만 남긴다
+const MAX_RUNS = 10;
+
+function saveRunResult(result, rate) {
+  const plan = player.plan;
+
+  if (!plan || !plan.sessionId) return false;
+
+  const sessions = getSessions();
+  const target = sessions.find((session) => session.id === plan.sessionId);
+
+  if (!target) return false;
+
+  const runs = Array.isArray(target.runs) ? target.runs : [];
+  runs.unshift({
+    result: result,
+    rate: rate,
+    completed: player.completed,
+    total: plan.segments.length,
+    skipped: player.skipped,
+    runSeconds: Math.round(player.runElapsed / 1000),
+    endedAt: new Date().toISOString(),
+  });
+  target.runs = runs.slice(0, MAX_RUNS);
+
+  if (!saveSessions(sessions)) return false;
+
+  renderRecords();
+  return true;
+}
+
+// 기말: 결과 화면에서 ‘내 러닝 기록에서 보기’를 누르면 그 카드를 펼치고 초점을 옮긴다
+function showRecord(id) {
+  const sessions = getSessions();
+  const target = id ? sessions.find((session) => session.id === id) : null;
+
+  setRecordFilter("all");
+
+  if (!target) {
+    recordsMessage.textContent =
+      "이 세션의 기록을 찾지 못했어요. 아래 전체 기록에서 확인해 주세요.";
+    document.querySelector("#records").scrollIntoView({ behavior: "smooth" });
+    document.querySelector('.filter-button[data-filter="all"]').focus({
+      preventScroll: true,
+    });
+    return;
+  }
+
+  openRecordIds.add(id);
+  highlightedRecordId = id;
+  renderRecords();
+
+  const runCount = Array.isArray(target.runs) ? target.runs.length : 0;
+  recordsMessage.textContent =
+    "‘" +
+    getSessionName(target) +
+    "’ 기록을 펼쳤어요. 지금까지 " +
+    runCount +
+    "번 달렸어요.";
+
+  const card = recordsList.querySelector(
+    '.record-card[data-id="' + CSS.escape(id) + '"]',
+  );
+  const viewButton = card.querySelector('button[data-action="view"]');
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  viewButton.focus({ preventScroll: true });
+}
 
 renderRecords();
 

@@ -19,12 +19,7 @@
 
     <header>
       <h1>맞춤형 <span class="accent-run">러닝</span> 코치</h1>
-      <p>나에게 맞는 러닝 계획으로 꾸준히 달리고 목표를 달성해보세요.</p>
-
-      <!-- 12주차: 자주 쓰는 행동 링크 (901px 이상 왼쪽 메뉴에서만 보임) -->
-      <a class="sidebar-cta" href="#interaction-practice">
-        <span aria-hidden="true">＋</span> 새 러닝 설정
-      </a>
+      <p class="header-tagline">나에게 맞는 러닝 계획으로 꾸준히 달리고 목표를 달성해보세요.</p>
 
       <button
         id="menu-toggle"
@@ -43,33 +38,68 @@
           <li><a href="#records">내 러닝 기록</a></li>
         </ul>
       </nav>
+
+      <!-- 12주차: 자주 쓰는 행동 링크 / 기말: 901px 이상 상단 바 오른쪽 (메뉴 뒤에 두어 Tab 순서 = 화면 순서) -->
+      <a class="sidebar-cta" href="#interaction-practice">
+        <span aria-hidden="true">＋</span> 러닝 설정 시작하기
+      </a>
     </header>
 
     <main id="main-content" tabindex="-1">
-      <section id="about">
-        <h2>서비스 소개</h2>
-        <h3>나에게 맞는 러닝 계획을 시작하세요</h3>
+      <!-- 기말: 첫 화면에서 누구를 위한 서비스인지, 무엇을 할 수 있는지, 어디서 시작하는지 보여 준다 -->
+      <section id="about" class="hero" aria-labelledby="hero-title">
+        <div class="hero-main">
+          <div class="hero-copy">
+            <p class="hero-eyebrow">러닝 입문자를 위한 인터벌 코치 · RunMate</p>
+            <h2 id="hero-title">
+              처음 달려도<br />
+              <span class="hero-accent">끝까지</span> 달릴 수 있게
+            </h2>
+            <p class="hero-target">
+              러닝을 처음 시작하거나 쉬었다가 다시 시작하는 분을 위해,
+              달리기와 걷기를 나눈 세션을 만들고 타이머로 안내해요.
+            </p>
 
-        <img
-          src="assets/images/service.png"
-          alt="도로 위를 함께 달리는 마라톤 참가자 여러 명을 위에서 내려다본 사진"
-          width="830"
-          height="554"
-        />
+            <div class="hero-actions">
+              <a id="hero-start" class="hero-cta" href="#interaction-practice">
+                러닝 세션 설정 시작하기
+                <span aria-hidden="true">→</span>
+              </a>
+              <a class="hero-link" href="#records">내 러닝 기록 보기</a>
+            </div>
+          </div>
 
-        <p>
-          러닝 목표와 현재 운동 수준을 바탕으로 나에게 맞는 훈련 계획을 세울 수
-          있는 환경을 제공합니다.
-        </p>
+          <div class="hero-visual">
+          <img
+            class="hero-photo"
+            src="assets/images/service.png"
+            alt="도로 위를 함께 달리는 마라톤 참가자 여러 명을 위에서 내려다본 사진"
+            width="830"
+            height="554"
+          />
+          </div>
+        </div>
 
-        <p>
-          러닝이 끝나면 운동 결과를 확인하고 다음 훈련에 반영할 수 있는 피드백을
-          제공합니다.
-        </p>
+        <ol class="hero-steps" aria-label="RunMate에서 할 수 있는 일">
+          <li>
+            <strong>설정</strong>
+            <span>이름·시간(10·20·30분)·걷기 휴식 고르기</span>
+          </li>
+          <li>
+            <strong>달리기</strong>
+            <span>자동으로 나눈 구간을 타이머가 안내</span>
+          </li>
+          <li>
+            <strong>기록</strong>
+            <span>결과가 내 러닝 기록에 남고 다음 세션 제안</span>
+          </li>
+        </ol>
       </section>
 
       <section id="features">
+        <p class="section-eyebrow">Features</p>
         <h2>러닝 기능</h2>
+        <p class="section-desc">탭을 눌러 RunMate의 기능을 살펴보세요.</p>
 
         <div class="tabs" role="tablist" aria-label="러닝 기능 선택">
           <button
@@ -150,20 +180,27 @@
       </section>
 
       <section id="steps">
+        <p class="section-eyebrow">How it works</p>
         <h2>이용 방법</h2>
+        <p class="section-desc">네 단계면 첫 러닝을 시작할 수 있어요.</p>
 
         <ol>
-          <li>회원가입 및 로그인</li>
-          <li>원하는 러닝 목표를 선택합니다.</li>
-          <li>현재 러닝 수준과 운동 가능 시간을 설정합니다.</li>
-          <li>나에게 맞는 단계별 러닝 훈련을 시작합니다.</li>
-          <li>러닝 결과와 피드백을 확인하고 다음 훈련을 준비합니다.</li>
+          <li>러닝 코치 이용 설정에서 안전 안내를 확인하고 ‘러닝 설정 시작하기’를 누릅니다.</li>
+          <li>세션 이름, 러닝 시간, 걷기 휴식을 정하고 ‘설정 완료하기’로 저장합니다.</li>
+          <li>‘이 설정으로 러닝 시작하기’를 눌러 구간 타이머를 따라 달립니다.</li>
+          <li>결과와 다음 세션 제안을 확인합니다. 결과는 내 러닝 기록에 남습니다.</li>
         </ol>
       </section>
 
       <section id="interaction-practice" class="settings-panel">
+        <p class="section-eyebrow">Settings</p>
         <h2>러닝 코치 이용 설정</h2>
+        <p class="section-desc">
+          테마와 닉네임을 정하고 안전 안내를 확인하면 러닝 설정을 시작할 수 있어요.
+        </p>
 
+        <!-- 기말 리디자인: 세 항목을 카드 하나에 줄 단위로 묶는다 -->
+        <div class="settings-card">
         <div class="interaction-item">
           <h3>화면 테마</h3>
           <button id="themeButton" type="button">어두운 테마로 바꾸기</button>
@@ -182,6 +219,7 @@
         </div>
 
         <div class="interaction-item">
+          <h3>안전 안내</h3>
           <label class="agree-row" for="agreeCheck">
             <input id="agreeCheck" type="checkbox" />
             러닝 전 준비운동과 안전 안내를 확인했습니다.
@@ -194,6 +232,7 @@
           <button id="startButton" type="button" disabled>
             러닝 설정 시작하기
           </button>
+        </div>
         </div>
       </section>
 
@@ -602,11 +641,16 @@
 
             <p id="result-speed-note" class="result-note" hidden></p>
             <p id="result-suggestion" class="suggestion-message"></p>
+            <!-- 기말: 이번 결과가 내 러닝 기록에 남았는지 알려 준다 -->
+            <p id="result-record-note" class="result-record-note" role="status"></p>
           </div>
 
           <div class="step-actions">
             <button id="player-new-session" class="button-secondary" type="button">
               새 세션 설정하기
+            </button>
+            <button id="player-records-button" class="button-secondary" type="button">
+              내 러닝 기록에서 보기
             </button>
             <button id="player-again-button" type="button">
               같은 설정으로 다시 달리기
@@ -634,10 +678,31 @@
         </div>
       </dialog>
 
+      <!-- 기말: 내 러닝 기록 삭제 확인 -->
+      <dialog
+        id="delete-record-dialog"
+        aria-labelledby="delete-record-title"
+        aria-describedby="delete-record-description"
+      >
+        <h2 id="delete-record-title">삭제하시겠습니까?</h2>
+        <p id="delete-record-description">
+          삭제하면 이 러닝 설정과 지금까지의 러닝 결과가 내 러닝 기록에서
+          사라지고 되돌릴 수 없어요.
+        </p>
+
+        <div class="dialog-actions">
+          <button id="delete-record-cancel" class="button-secondary" type="button">
+            아니요
+          </button>
+          <button id="delete-record-confirm" type="button">예</button>
+        </div>
+      </dialog>
+
       <section id="records" class="records-section">
         <div class="section-heading">
+          <p class="section-eyebrow">My records</p>
           <h2>내 러닝 기록</h2>
-          <p>저장한 러닝 세션 설정을 상태별로 다시 확인할 수 있습니다.</p>
+          <p>저장한 러닝 설정과 달린 결과를 다시 확인할 수 있습니다.</p>
         </div>
 
         <div
@@ -688,7 +753,10 @@
       </section>
 
       <section id="subscribe" class="subscribe-card">
-        <h2>러닝 소식 받기</h2>
+        <div class="subscribe-heading">
+          <p class="section-eyebrow">Newsletter</p>
+          <h2>러닝 소식 받기</h2>
+        </div>
 
         <form id="subscribe-form" novalidate>
           <label for="email">이메일</label>
